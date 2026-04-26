@@ -1,0 +1,28 @@
+{
+  "name": "royal-chess",
+  "version": "1.0.0",
+  "description": "Royal Chess — Advanced Chess Game with 8 Skins",
+  "main": "index.html",
+  "scripts": {
+    "cap:init": "npx cap init",
+    "cap:add-android": "npx cap add android",
+    "cap:sync": "npx cap sync",
+    "cap:open": "npx cap open android",
+    "build:apk": "cd android && gradlew assembleDebug"
+  },
+  "dependencies": {
+    "@capacitor/android": "^6.2.1",
+    "@capacitor/core": "^6.2.1"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.2.1",
+    "sharp": "^0.34.5"
+  },
+  "keywords": [
+    "chess",
+    "game",
+    "android"
+  ],
+  "author": "Royal Chess",
+  "license": "MIT"
+}

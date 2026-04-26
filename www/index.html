@@ -1,0 +1,228 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Royal Chess — Advanced Chess Game</title>
+    <meta name="description" content="A premium browser chess game with 8 stunning visual skins, AI opponent, chess clocks, and full chess rules.">
+    <!-- PWA -->
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#c8872a">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Royal Chess">
+    <meta name="mobile-web-app-capable" content="yes">
+    <link rel="apple-touch-icon" href="icons/icon-192.png">
+    <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+    <link rel="icon" type="image/png" sizes="512x512" href="icons/icon-512.png">
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Orbitron:wght@400;700&family=Exo+2:wght@300;400;600&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Lato:wght@300;400;700&family=Raleway:wght@300;400;600&family=Rajdhani:wght@400;600;700&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/main.css">
+</head>
+<body>
+
+<!-- Confetti Canvas -->
+<canvas id="confetti-canvas" style="display:none;position:fixed;top:0;left:0;pointer-events:none;z-index:9999;"></canvas>
+
+<!-- Toast -->
+<div id="toast" class="toast"></div>
+
+<!-- ═══════════════════ MENU SCREEN ═══════════════════ -->
+<div id="menu-screen" class="screen active">
+    <div class="menu-container">
+        <div class="menu-header">
+            <div class="logo-icon">♔</div>
+            <h1 class="logo-title">Royal Chess</h1>
+            <p class="logo-subtitle">The Ultimate Chess Experience</p>
+        </div>
+
+        <div class="menu-body">
+            <!-- Game Mode -->
+            <div class="menu-section">
+                <h3 class="section-title">Game Mode</h3>
+                <div class="mode-buttons">
+                    <button id="btn-pvp" class="mode-btn active" title="Two players on same screen">
+                        <span class="btn-icon">👥</span><span>Player vs Player</span>
+                    </button>
+                    <button id="btn-pva" class="mode-btn" title="Play against AI">
+                        <span class="btn-icon">🤖</span><span>Play vs AI</span>
+                    </button>
+                    <button id="btn-analysis" class="mode-btn" title="Free analysis mode">
+                        <span class="btn-icon">🔍</span><span>Analysis</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- AI Options (hidden unless PvA) -->
+            <div id="ai-options" class="menu-section" style="display:none;">
+                <h3 class="section-title">AI Settings</h3>
+                <div class="ai-config">
+                    <div class="config-group">
+                        <label>Play as</label>
+                        <div class="side-buttons">
+                            <button id="btn-play-white" class="side-btn active">♔ White</button>
+                            <button id="btn-play-black" class="side-btn">♚ Black</button>
+                        </div>
+                    </div>
+                    <div class="config-group">
+                        <label>Difficulty</label>
+                        <div class="diff-buttons">
+                            <button class="diff-btn" data-diff="beginner">Beginner</button>
+                            <button class="diff-btn active" data-diff="intermediate">Intermediate</button>
+                            <button class="diff-btn" data-diff="advanced">Advanced</button>
+                            <button class="diff-btn" data-diff="master">Master</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Time Control -->
+            <div class="menu-section">
+                <h3 class="section-title">Time Control</h3>
+                <div class="time-buttons">
+                    <button class="time-btn active" data-time="0+0">♾️ Unlimited</button>
+                    <button class="time-btn" data-time="3+2">⚡ 3+2 Blitz</button>
+                    <button class="time-btn" data-time="5+0">⚡ 5+0 Blitz</button>
+                    <button class="time-btn" data-time="10+0">🕐 10 min</button>
+                    <button class="time-btn" data-time="15+10">🕐 15+10</button>
+                    <button class="time-btn" data-time="30+0">⏳ 30 min</button>
+                </div>
+            </div>
+
+            <!-- Skins -->
+            <div class="menu-section">
+                <h3 class="section-title">Board Skin</h3>
+                <div id="skin-selector" class="skin-selector"></div>
+            </div>
+
+            <button id="btn-start-game" class="btn-start">
+                <span>Start Game</span>
+                <span class="btn-arrow">→</span>
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- ═══════════════════ GAME SCREEN ═══════════════════ -->
+<div id="game-screen" class="screen">
+    <div class="game-layout">
+
+        <!-- Left Panel -->
+        <div class="side-panel side-panel-left">
+            <div class="panel-header">
+                <button id="btn-new-game" class="icon-btn" title="New Game">🏠</button>
+                <span id="move-count" class="move-count">Move 1</span>
+                <button id="btn-sound" class="icon-btn" title="Toggle Sound">🔊</button>
+            </div>
+
+            <!-- Black player info -->
+            <div class="player-info" id="black-indicator">
+                <div class="player-color-dot black-dot"></div>
+                <span class="player-name">Black</span>
+                <div class="clock-wrap" id="clock-black-wrap">
+                    <div class="clock" id="clock-black">—</div>
+                </div>
+                <div class="material-adv" id="adv-black"></div>
+            </div>
+            <div class="captured-row" id="captured-black"></div>
+
+            <!-- Move History -->
+            <div class="history-label">Move History</div>
+            <div id="move-history" class="move-history"></div>
+
+            <!-- White player info -->
+            <div class="captured-row" id="captured-white"></div>
+            <div class="player-info" id="white-indicator">
+                <div class="player-color-dot white-dot"></div>
+                <span class="player-name">White</span>
+                <div class="clock-wrap" id="clock-white-wrap">
+                    <div class="clock" id="clock-white">—</div>
+                </div>
+                <div class="material-adv" id="adv-white"></div>
+            </div>
+
+            <!-- Status -->
+            <div id="game-status" class="game-status"></div>
+        </div>
+
+        <!-- Board -->
+        <div class="board-area">
+            <div id="chess-board" class="chess-board skin-classic-wood"></div>
+            <div id="ai-thinking" class="ai-thinking" style="display:none;">
+                <div class="thinking-dot"></div>
+                <div class="thinking-dot"></div>
+                <div class="thinking-dot"></div>
+                <span>AI thinking…</span>
+            </div>
+        </div>
+
+        <!-- Right Panel -->
+        <div class="side-panel side-panel-right">
+            <div class="panel-header">
+                <span class="panel-title">Controls</span>
+            </div>
+            <div class="control-buttons">
+                <button id="btn-flip" class="ctrl-btn" title="Flip board">🔄 Flip Board</button>
+                <button id="btn-undo" class="ctrl-btn" title="Undo last move">↩ Undo</button>
+                <button id="btn-draw" class="ctrl-btn draw-btn" title="Offer Draw">🤝 Draw</button>
+                <button id="btn-resign" class="ctrl-btn resign-btn" title="Resign">🏳 Resign</button>
+            </div>
+
+            <div class="panel-divider"></div>
+            <div class="panel-header"><span class="panel-title">Skins</span></div>
+            <div id="skin-selector-game" class="skin-selector-compact"></div>
+        </div>
+    </div>
+</div>
+
+<!-- ═══════════════════ PROMOTION DIALOG ═══════════════════ -->
+<div id="promo-dialog" class="modal-overlay hidden">
+    <div class="promo-box">
+        <div class="promo-color-label">Choose promotion:</div>
+        <div class="promo-pieces">
+            <button class="promo-btn" data-piece="queen" title="Queen"></button>
+            <button class="promo-btn" data-piece="rook" title="Rook"></button>
+            <button class="promo-btn" data-piece="bishop" title="Bishop"></button>
+            <button class="promo-btn" data-piece="knight" title="Knight"></button>
+        </div>
+    </div>
+</div>
+
+<!-- ═══════════════════ END GAME MODAL ═══════════════════ -->
+<div id="end-modal" class="modal-overlay hidden">
+    <div class="end-box">
+        <div id="modal-title" class="modal-title"></div>
+        <div id="modal-message" class="modal-message"></div>
+        <div class="modal-actions">
+            <button id="btn-modal-new" class="btn-modal-action btn-primary">New Game</button>
+            <button id="btn-modal-close" class="btn-modal-action btn-secondary">Close</button>
+        </div>
+    </div>
+</div>
+
+<script src="js/chess-engine.js"></script>
+<script src="js/ai.js"></script>
+<script src="js/board.js"></script>
+<script src="js/skins.js"></script>
+<script src="js/main.js"></script>
+<script>
+// Build game-screen skin selector after init
+document.addEventListener('DOMContentLoaded', () => {
+    setTimeout(() => {
+        if (game && game.skinManager) {
+            game.skinManager.buildSkinSelector('skin-selector-game');
+        }
+    }, 100);
+
+    // Register Service Worker (PWA)
+    if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('/sw.js').then(reg => {
+            console.log('SW registered:', reg.scope);
+        }).catch(err => console.warn('SW registration failed:', err));
+    }
+});
+</script>
+</body>
+</html>
